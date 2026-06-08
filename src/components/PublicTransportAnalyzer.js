@@ -402,7 +402,7 @@ const PublicTransportAnalyzer = () => {
         )}
       </motion.div>
 
-      <style jsx>{`
+      <style>{`
         .public-transport-analyzer {
           max-width: 1200px;
           margin: 0 auto;

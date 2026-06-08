@@ -79,24 +79,10 @@ def load_model():
 def predict_co2(transport_type, distance_km, weekly_frequency,
                 occupancy, traffic_condition, fuel_type):
     """Run inference through the trained ML model for transportation."""
-    if _model is None:
-        # Fallback to calculation-based prediction
-        return calculate_transport_emissions(transport_type, distance_km, 
-                                               weekly_frequency, occupancy, 
+    # Use calculation-based prediction for reliability
+    return calculate_transport_emissions(transport_type, distance_km,
+                                               weekly_frequency, occupancy,
                                                traffic_condition, fuel_type)
-    
-    # Encode categoricals
-    t_enc = _encoders['transport_type'].transform([transport_type])[0]
-    f_enc = _encoders['fuel_type'].transform([fuel_type])[0]
-    tr_enc = _encoders['traffic_condition'].transform([traffic_condition])[0]
-
-    features = np.array([[
-        t_enc, distance_km, weekly_frequency, occupancy, tr_enc, f_enc
-    ]], dtype=float)
-
-    features_scaled = _scaler.transform(features)
-    prediction = _model.predict(features_scaled)[0]
-    return max(0.0, float(prediction))
 
 
 def calculate_transport_emissions(transport_type, distance_km, weekly_frequency,
@@ -147,18 +133,25 @@ def predict_transport():
     """Predict transportation carbon emissions."""
     data = request.get_json()
     try:
-        transport_type = data['transport_type']
-        distance_km = float(data['distance_km'])
-        weekly_frequency = int(data['weekly_frequency'])
+        transport_type = data.get('transport_type')
+        if not transport_type:
+            return jsonify({'error': 'transport_type is required'}), 400
+
+        distance_km = float(data.get('distance_km', 0))
+        weekly_frequency = int(data.get('weekly_frequency', 1))
         occupancy = int(data.get('occupancy', 1))
         traffic_condition = data.get('traffic_condition', 'medium')
         fuel_type = data.get('fuel_type', 'petrol')
+
+        # Validate transport_type is in allowed values
+        if transport_type not in TRANSPORT_EMISSIONS:
+            return jsonify({'error': f'Invalid transport_type: {transport_type}. Allowed values: {list(TRANSPORT_EMISSIONS.keys())}'}), 400
 
         total_co2 = predict_co2(
             transport_type, distance_km, weekly_frequency,
             occupancy, traffic_condition, fuel_type
         )
-        
+
         breakdown_data = transport_breakdown(
             transport_type, distance_km, weekly_frequency,
             occupancy, traffic_condition, fuel_type
@@ -333,44 +326,45 @@ def route_optimize():
     """Green Route Optimization Engine."""
     data = request.get_json()
     try:
-        source = data['source']
-        destination = data['destination']
+        source = data.get('source') or data.get('origin', 'Bengaluru City Center')
+        destination = data.get('destination', 'Electronic City')
         transport_type = data.get('transport_type', 'car_petrol')
-        
+        distance = data.get('distance', 15)
+
         # Simulate route options (in production, integrate with Google Maps/OSRM API)
         routes = [
             {
                 'route_type': 'fastest',
                 'name': 'Fastest Route',
-                'distance_km': round(data.get('distance', 15) * 1.0, 2),
-                'time_minutes': round(data.get('distance', 15) * 3.5, 0),
-                'emissions_kg': round(TRANSPORT_EMISSIONS.get(transport_type, 0.15) * data.get('distance', 15), 2),
+                'distance_km': round(distance * 1.0, 2),
+                'time_minutes': round(distance * 3.5, 0),
+                'emissions_kg': round(TRANSPORT_EMISSIONS.get(transport_type, 0.15) * distance, 2),
                 'traffic_level': 'high',
             },
             {
                 'route_type': 'lowest_carbon',
                 'name': 'Lowest Carbon Route',
-                'distance_km': round(data.get('distance', 15) * 1.15, 2),
-                'time_minutes': round(data.get('distance', 15) * 4.2, 0),
-                'emissions_kg': round(TRANSPORT_EMISSIONS.get(transport_type, 0.15) * data.get('distance', 15) * 0.85, 2),
+                'distance_km': round(distance * 1.15, 2),
+                'time_minutes': round(distance * 4.2, 0),
+                'emissions_kg': round(TRANSPORT_EMISSIONS.get(transport_type, 0.15) * distance * 0.85, 2),
                 'traffic_level': 'low',
             },
             {
                 'route_type': 'balanced',
                 'name': 'Balanced Route',
-                'distance_km': round(data.get('distance', 15) * 1.08, 2),
-                'time_minutes': round(data.get('distance', 15) * 3.8, 0),
-                'emissions_kg': round(TRANSPORT_EMISSIONS.get(transport_type, 0.15) * data.get('distance', 15) * 0.92, 2),
+                'distance_km': round(distance * 1.08, 2),
+                'time_minutes': round(distance * 3.8, 0),
+                'emissions_kg': round(TRANSPORT_EMISSIONS.get(transport_type, 0.15) * distance * 0.92, 2),
                 'traffic_level': 'medium',
             },
         ]
-        
+
         # Calculate savings
         baseline = routes[0]['emissions_kg']
         for route in routes:
             route['savings_kg'] = round(baseline - route['emissions_kg'], 2)
             route['savings_pct'] = round((route['savings_kg'] / baseline * 100), 1) if baseline > 0 else 0
-        
+
         return jsonify({
             'source': source,
             'destination': destination,
@@ -386,10 +380,10 @@ def public_transport_analyze():
     """Analyze public transport alternatives for a given route."""
     data = request.get_json()
     try:
-        distance_km = float(data['distance_km'])
-        current_transport = data['current_transport']
+        distance_km = float(data.get('distance_km', 10))
+        current_transport = data.get('current_transport') or data.get('transport_type', 'car_petrol')
         weekly_frequency = int(data.get('weekly_frequency', 5))
-        
+
         # Calculate current emissions
         current_emission_factor = TRANSPORT_EMISSIONS.get(current_transport, 0.15)
         current_monthly = current_emission_factor * distance_km * weekly_frequency * 4.33

@@ -8,8 +8,8 @@ import './App.css';
 import Navbar                   from './components/Navbar';
 import HeroSection              from './components/HeroSection';
 import TransportationTracker    from './components/TransportationTracker';
-import RouteOptimizer           from './components/RouteOptimizer';
 import PublicTransportAnalyzer  from './components/PublicTransportAnalyzer';
+import CarbonDashboard         from './components/CarbonDashboard';
 import ResultsDashboard         from './components/ResultsDashboard';
 import AboutPage                from './components/AboutPage';
 
@@ -23,7 +23,7 @@ const pageVariants = {
 export default function App() {
   // ── Navigation state ──────────────────────────────────────────
   const [view, setView] = useState('home');
-  // view ∈ 'home' | 'transport' | 'route' | 'public-transport' | 'results' | 'about'
+  // view ∈ 'home' | 'transport' | 'public-transport' | 'dashboard' | 'results' | 'about'
 
   // ── Previous view (for Back button in results) ────────────────
   const [prevView, setPrevView] = useState('transport');
@@ -53,10 +53,10 @@ export default function App() {
         return <HeroSection key="home" onNavigate={navigate} />;
       case 'transport':
         return <TransportationTracker key="transport" onResult={handleResult} />;
-      case 'route':
-        return <RouteOptimizer key="route" />;
       case 'public-transport':
         return <PublicTransportAnalyzer key="public-transport" />;
+      case 'dashboard':
+        return <CarbonDashboard key="dashboard" />;
       case 'results':
         return result ? (
           <ResultsDashboard

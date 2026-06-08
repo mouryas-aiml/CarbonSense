@@ -47,7 +47,7 @@ function Counter({ target, suffix = '' }) {
 }
 
 const STATS = [
-  { value: 5000,  suffix: '+',    label: 'Routes Optimized'   },
+  { value: 5000,  suffix: '+',    label: 'Users Tracked'      },
   { value: 35,    suffix: '%',    label: 'Avg. Emission Reduction' },
   { value: 98,    suffix: '%',    label: 'ML Accuracy'         },
   { value: 200,   suffix: ' kg',  label: 'Avg. Monthly CO₂ Saved' },
@@ -55,7 +55,7 @@ const STATS = [
 
 const FEATURES = [
   { icon: '🤖', title: 'Transportation ML Model', desc: 'Random Forest trained on 5,000+ transportation data points' },
-  { icon: '🗺️', title: 'Green Route Optimizer',  desc: 'Find fastest, lowest-carbon, and balanced routes for your journey' },
+  { icon: '�', title: 'Carbon Dashboard',       desc: 'Track your personal carbon footprint and sustainability progress' },
   { icon: '�', title: 'Public Transport Analysis', desc: 'BMTC bus, Namma Metro, cycling, and walking alternatives' },
   { icon: '🚚', title: 'Fleet Management',       desc: 'Track and optimize emissions for multiple vehicles and fleets' },
   { icon: '🌍', title: 'Bengaluru Analytics',    desc: 'City-level transportation emissions and sustainability insights' },
@@ -110,6 +110,13 @@ function FeatureIcon({ icon }) {
         <path d="M8 17v-3"/>
       </svg>
     ),
+    dashboard: (
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <path d="M3 9h18"/>
+        <path d="M9 21V9"/>
+      </svg>
+    ),
     badge: (
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <circle cx="12" cy="8" r="7"/>
@@ -140,7 +147,7 @@ function FeatureIcon({ icon }) {
   // Map emoji strings to icon names for backward compatibility
   const emojiMap = {
     '🤖': 'brain',
-    '🗺️': 'route',
+    '�': 'dashboard',
     '🚌': 'bus',
     '🚚': 'fleet',
     '🌍': 'analytics',
@@ -215,11 +222,11 @@ export default function HeroSection({ onNavigate }) {
               </button>
               <button
                 className="btn-secondary"
-                onClick={() => onNavigate('route')}
-                id="hero-route-cta"
+                onClick={() => onNavigate('dashboard')}
+                id="hero-dashboard-cta"
                 style={{ fontSize: '1rem', padding: '14px 32px' }}
               >
-                Optimize Your Route
+                View Dashboard
               </button>
               <button
                 className="btn-secondary"
@@ -236,7 +243,7 @@ export default function HeroSection({ onNavigate }) {
               {...fadeUp(0.65)}
               style={{ marginTop: 48, display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}
             >
-              {['No sign-up required', 'Real-time route optimization', 'Your data stays private'].map((t, i) => (
+              {['No sign-up required', 'Real-time carbon tracking', 'Your data stays private'].map((t, i) => (
                 <span
                   key={i}
                   style={{
@@ -388,11 +395,11 @@ export default function HeroSection({ onNavigate }) {
             </button>
             <button
               className="btn-secondary"
-              onClick={() => onNavigate('route')}
-              id="footer-cta-route"
+              onClick={() => onNavigate('dashboard')}
+              id="footer-cta-dashboard"
               style={{ fontSize: '1.05rem', padding: '14px 36px' }}
             >
-              Optimize Routes →
+              View Dashboard →
             </button>
           </div>
         </motion.div>

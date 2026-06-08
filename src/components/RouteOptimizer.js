@@ -184,6 +184,7 @@ const RouteOptimizer = () => {
           >
             <div className="map-section">
               <MapContainer
+                key={routes.length}
                 center={bengaluruCenter}
                 zoom={12}
                 style={{ height: '400px', width: '100%', borderRadius: '12px' }}
@@ -302,7 +303,7 @@ const RouteOptimizer = () => {
         )}
       </motion.div>
 
-      <style jsx>{`
+      <style>{`
         .route-optimizer {
           max-width: 1200px;
           margin: 0 auto;

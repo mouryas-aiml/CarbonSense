@@ -8,8 +8,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 const NAV_LINKS = [
   { id: 'home',            label: 'Home'            },
   { id: 'transport',       label: 'Transport Tracker'},
-  { id: 'route',           label: 'Route Optimizer' },
   { id: 'public-transport', label: 'Public Transport' },
+  { id: 'dashboard',       label: 'Carbon Dashboard' },
   { id: 'about',           label: 'About'           },
 ];
 
